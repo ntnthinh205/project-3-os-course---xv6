@@ -492,13 +492,36 @@ void
 vmprint(pagetable_t pagetable) {
   // your code here
 }
-#endif
 
-
-
-#ifdef LAB_PGTBL
 pte_t*
 pgpte(pagetable_t pagetable, uint64 va) {
   return walk(pagetable, va, 0);
+}
+
+int
+pgaccess_scan(pagetable_t pagetable, uint64 start_va, int len, uint64 *abits)
+{
+  uint64 mask = 0;
+
+  for(int i = 0; i < len; i++){
+    uint64 va = start_va + (uint64)i * PGSIZE;
+    if(va < start_va || va >= MAXVA)
+      return -1;
+
+    pte_t *pte = walk(pagetable, va, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0)
+      continue;
+
+    if(*pte & PTE_A){
+      mask |= (1ULL << i);
+      *pte &= ~PTE_A;
+    }
+  }
+
+  if(mask != 0)
+    sfence_vma();
+
+  *abits = mask;
+  return 0;
 }
 #endif

@@ -186,6 +186,7 @@ void            vmprint(pagetable_t);
 #endif
 #ifdef LAB_PGTBL
 pte_t*          pgpte(pagetable_t, uint64);
+int             pgaccess_scan(pagetable_t, uint64, int, uint64*);
 #endif
 
 // plic.c
