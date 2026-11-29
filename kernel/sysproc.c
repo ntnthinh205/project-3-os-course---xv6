@@ -101,6 +101,34 @@ sys_kpgtbl(void)
 }
 #endif
 
+#ifdef LAB_PGTBL
+uint64
+sys_pgaccess(void)
+{
+  uint64 base;
+  int len;
+  uint64 mask_addr;
+  uint64 abits = 0;
+  struct proc *p = myproc();
+
+  argaddr(0, &base);
+  argint(1, &len);
+  argaddr(2, &mask_addr);
+
+  if(len < 0 || len > 64)
+    return -1;
+  if(len == 0)
+    return 0;
+
+  if(pgaccess_scan(p->pagetable, base, len, &abits) < 0)
+    return -1;
+
+  if(copyout(p->pagetable, mask_addr, (char *)&abits, sizeof(abits)) < 0)
+    return -1;
+
+  return 0;
+}
+#endif
 
 uint64
 sys_kill(void)
